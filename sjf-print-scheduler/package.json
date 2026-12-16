@@ -1,0 +1,26 @@
+{
+  "name": "sjf-linear-aging-scheduler",
+  "version": "1.0.0",
+  "description": "TypeScript implementation of Shortest Job First (SJF) print scheduling engine with Linear Aging",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "agy-node --experimental-strip-types src/tests/run-all.ts",
+    "test:durations": "agy-node --experimental-strip-types src/tests/test-durations.ts",
+    "test:arrival-times": "agy-node --experimental-strip-types src/tests/test-arrival-times.ts",
+    "test:continuous": "agy-node --experimental-strip-types src/tests/test-continuous-orders.ts",
+    "test:starvation": "agy-node --experimental-strip-types src/tests/test-starvation-prevention.ts",
+    "test:equal-priorities": "agy-node --experimental-strip-types src/tests/test-equal-priorities.ts",
+    "demo": "agy-node --experimental-strip-types src/index.ts"
+  },
+  "keywords": [
+    "scheduler",
+    "sjf",
+    "linear-aging",
+    "starvation-prevention",
+    "print-farm",
+    "typescript"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

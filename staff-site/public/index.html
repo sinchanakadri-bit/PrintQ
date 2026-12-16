@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintQ — Staff &amp; Admin Portal</title>
+  <link rel="icon" type="image/png" href="/sjec-logo.png?v=5" />
+  <style>
+    :root {
+      --bg:#f4f7fc;
+      --surface:#f9fbff;
+      --card:#ffffff;
+      --navy:#052a65;
+      --navy-dark:#001f65;
+      --blue:#1b51ac;
+      --green:#2a9d6f;
+      --green-dark:#166534;
+      --crimson:#c81a21;
+      --muted:#495057;
+      --text:#111827;
+      --border:#d6deeb;
+      --err:#c81a21;
+      --ok:#166534;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); min-height:100vh; }
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 24px;
+      background:linear-gradient(90deg, var(--navy-dark), var(--navy) 65%, var(--blue));
+      color:#ffffff;
+      border-bottom:3px solid var(--green);
+      box-shadow:0 4px 14px rgba(5, 42, 101, 0.22);
+    }
+    header h1 { margin:0; font-size:20px; color:#ffffff; letter-spacing:0.2px; }
+    header .muted { color:#d6deeb; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .site-logo { width:48px; height:48px; object-fit:contain; background:transparent; filter:drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25)); }
+    main { max-width:1160px; margin:24px auto; padding:0 16px; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:20px;
+      margin-bottom:20px;
+      box-shadow:0 8px 24px rgba(5, 42, 101, 0.06);
+    }
+    h2 { color:var(--navy); }
+    label { display:block; font-size:13px; color:var(--muted); font-weight:500; margin:10px 0 4px; }
+    input, select {
+      width:100%;
+      padding:9px 11px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--text);
+    }
+    input:focus, select:focus { outline:2px solid rgba(27, 81, 172, 0.25); border-color:var(--blue); }
+    button { padding:8px 13px; border-radius:8px; border:0; background:var(--blue); color:#ffffff; font-weight:600; cursor:pointer; }
+    button:hover { background:var(--navy); }
+    button.ok { background:var(--green); color:#ffffff; }
+    button.ok:hover { background:var(--green-dark); }
+    button.err { background:var(--crimson); color:#ffffff; }
+    button.err:hover { background:#991b1b; }
+    button.secondary { background:#ecf0f9; color:var(--navy); border:1px solid var(--border); }
+    button.secondary:hover { background:#dfe7f5; }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:#ecf0f9; color:var(--navy); }
+    .badge.next { background:#dcfce7; color:var(--green-dark); }
+    .badge.warn { background:#fef3c7; color:#92400e; }
+    .muted { color:var(--muted); font-size:13px; }
+    .order { border-top:1px solid var(--border); padding:14px 0; }
+    .order:first-child { border-top:0; padding-top:0; }
+    .qr-preview { margin-top:10px; padding:12px; border:2px dashed var(--border); border-radius:10px; background:var(--surface); display:inline-flex; flex-direction:column; align-items:center; gap:8px; min-width:200px; min-height:150px; justify-content:center; }
+    .qr-preview img { max-width:180px; max-height:180px; border-radius:8px; background:#fff; padding:6px; border:1px solid var(--border); }
+    .metrics { display:flex; gap:12px; flex-wrap:wrap; margin:12px 0; }
+    .metric { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:13px; color:var(--navy); }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    th { background:var(--surface); color:var(--navy); font-weight:600; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/sjec-logo.png?v=5" alt="SJEC Logo" class="site-logo" />
+      <div>
+        <h1>PrintQ Staff &amp; Queue Console</h1>
+        <div class="muted">Verify payments, compute SJF + Aging printout order, and manage print jobs</div>
+      </div>
+    </div>
+    <div class="row" id="userBar"></div>
+  </header>
+
+  <main>
+    <div id="loginCard" class="card" style="max-width:440px">
+      <h2 style="margin-top:0">Staff Sign In</h2>
+      <label>Email</label>
+      <input id="email" type="email" placeholder="staff@sjec.ac.in" />
+      <label>Password</label>
+      <input id="password" type="password" placeholder="••••••••" />
+      <div class="row" style="margin-top:14px">
+        <button id="loginBtn">Sign In</button>
+      </div>
+      <div id="loginErr" class="muted" style="color:var(--err); margin-top:10px"></div>
+    </div>
+
+    <div id="queueSection" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 style="margin:0">Printout Order (SJF + Linear Aging)</h2>
+            <div class="muted">Score = Estimated Duration − (Aging Rate × Wait Time). Lowest score prints next.</div>
+          </div>
+          <button id="calcScheduleBtn" type="button">Recalculate Order</button>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div style="width:140px">
+            <label style="margin-top:0">Aging Rate (α)</label>
+            <input id="agingRateInput" type="number" min="0" step="0.1" value="0.5" />
+          </div>
+          <div style="width:220px">
+            <label style="margin-top:0">Tie Breaker</label>
+            <select id="tieBreakerInput">
+              <option value="FIFO">FIFO (Earlier Order First)</option>
+              <option value="SHORTER_INITIAL_DURATION">Shortest Raw Duration</option>
+              <option value="LIFO">LIFO</option>
+              <option value="ID">Order Ref (ID)</option>
+            </select>
+          </div>
+          <div style="width:110px">
+            <label style="margin-top:0">Printers</label>
+            <input id="printerCountInput" type="number" min="1" max="10" value="1" />
+          </div>
+          <label class="row" style="margin:18px 0 0; cursor:pointer; color:var(--text)">
+            <input id="includePendingInput" type="checkbox" style="width:auto" />
+            Include PAYMENT_SUBMITTED in preview
+          </label>
+        </div>
+
+        <div id="scheduleMetrics" class="metrics hidden"></div>
+        <div id="scheduleContainer" class="muted" style="margin-top:10px">No queued print jobs to schedule.</div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">UPI ID &amp; QR Code Settings</h2>
+        <div class="row" style="align-items:flex-start; gap:24px">
+          <div style="flex:1; min-width:260px">
+            <label>Shop UPI ID</label>
+            <input id="upiIdInput" type="text" placeholder="sinchanakadri@oksbi" />
+            <label>Attach QR Code Image (PNG / JPG / WebP)</label>
+            <input id="qrFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" />
+            <div class="row" style="margin-top:12px">
+              <button id="saveUpiBtn" class="ok" type="button">Save UPI &amp; QR</button>
+              <button id="clearQrBtn" class="secondary" type="button">Remove QR</button>
+            </div>
+            <div id="upiMsg" class="muted" style="margin-top:8px"></div>
+          </div>
+          <div>
+            <div class="muted">Student QR Preview</div>
+            <div class="qr-preview" id="qrPreviewBox">
+              <span class="muted">No QR attached</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <label style="margin:0">Filter Status:</label>
+            <select id="statusFilter" style="width:auto">
+              <option value="">All Orders</option>
+              <option value="PAYMENT_SUBMITTED">PAYMENT_SUBMITTED</option>
+              <option value="QUEUED">QUEUED</option>
+              <option value="PRINTING">PRINTING</option>
+              <option value="READY_FOR_COLLECTION">READY_FOR_COLLECTION</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </div>
+          <button id="refreshBtn" class="secondary">Refresh Queue</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">All Print Orders</h2>
+        <div id="ordersList" class="muted">Loading...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3001';
+    let token = localStorage.getItem('printq_staff_token') || '';
+    let pendingQrDataUrl = '';
+    let allOrdersCache = [];
+    const $ = (id) => document.getElementById(id);
+    const money = (p) => '₹' + (p / 100).toFixed(2);
+    const fmtDateTime = (iso) =>
+      iso
+        ? new Date(iso).toLocaleString(undefined, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : '';
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(opts.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function runSchedule() {
+      try {
+        const res = await fetch('/api/schedule', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          },
+          body: JSON.stringify({
+            orders: allOrdersCache,
+            agingRate: Number($('agingRateInput').value || 0),
+            tieBreaker: $('tieBreakerInput').value,
+            printerCount: Number($('printerCountInput').value || 1),
+            includePendingPayment: $('includePendingInput').checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Schedule failed');
+        renderSchedule(data);
+      } catch (e) {
+        $('scheduleMetrics').classList.add('hidden');
+        $('scheduleContainer').innerHTML = `<span style="color:var(--err)">${e.message}</span>`;
+      }
+    }
+
+    function renderSchedule(data) {
+      const snaps = data.snapshots || [];
+      if (!snaps.length) {
+        $('scheduleMetrics').classList.add('hidden');
+        $('scheduleContainer').innerHTML = '<div class="muted">No queued orders right now. Approve a paid order (or check "Include PAYMENT_SUBMITTED") to compute the printout sequence.</div>';
+        return;
+      }
+
+      const snapMap = new Map(snaps.map((s) => [s.job.id, s]));
+      const m = data.metrics;
+      if (m) {
+        $('scheduleMetrics').classList.remove('hidden');
+        $('scheduleMetrics').innerHTML = `
+          <div class="metric"><strong>${m.completedJobs}</strong> Queued Jobs</div>
+          <div class="metric">Total Print Time: <strong>${m.totalDurationWorked.toFixed(1)} min</strong></div>
+          <div class="metric">Avg Wait: <strong>${m.averageWaitTime.toFixed(1)} min</strong></div>
+          <div class="metric">Avg Turnaround: <strong>${m.averageTurnaroundTime.toFixed(1)} min</strong></div>
+          <div class="metric">Utilization: <strong>${m.overallUtilizationPercent.toFixed(0)}%</strong></div>
+        `;
+      }
+
+      const rows = (data.scheduledOrder || []).map((entry, idx) => {
+        const job = entry.job;
+        const meta = job.metadata || {};
+        const snap = snapMap.get(job.id);
+        const waitNow = snap ? snap.waitTime.toFixed(1) : entry.waitTime.toFixed(1);
+        const agingBonus = snap ? snap.agingBonus.toFixed(2) : '0.00';
+        const scoreNow = snap ? snap.effectiveScore.toFixed(2) : entry.effectiveScoreAtDispatch.toFixed(2);
+        const isQueued = meta.status === 'QUEUED';
+        const offsetStart = Math.max(0, entry.startTime - (data.currentTime || 0));
+        const offsetEnd = Math.max(0, entry.completionTime - (data.currentTime || 0));
+        return `<tr>
+          <td>
+            <span class="badge ${idx === 0 ? 'next' : ''}">#${idx + 1}${idx === 0 ? ' NEXT' : ''}</span>
+          </td>
+          <td>
+            <strong>${meta.orderRef || job.id}</strong> ${meta.token ? `<span class="badge">${meta.token}</span>` : ''}
+            <div class="muted">${job.customer || ''} • ${meta.status || ''}</div>
+          </td>
+          <td>
+            <div>${job.name}</div>
+            <div class="muted">${meta.totalPages || '?'} pages • ${fmtDateTime(meta.paidAt || meta.createdAt)}</div>
+          </td>
+          <td><strong>${job.duration.toFixed(1)} min</strong></td>
+          <td>${waitNow} min <div class="muted">-${agingBonus} aging</div></td>
+          <td><strong>${scoreNow}</strong></td>
+          <td>
+            <div>${entry.printerId}</div>
+            <div class="muted">+${offsetStart.toFixed(1)}m → +${offsetEnd.toFixed(1)}m</div>
+          </td>
+          <td>
+            ${isQueued ? `<button onclick="setStatus('${meta.orderId}', 'PRINTING')">Start Printing</button>` : '<span class="badge warn">Pending Verify</span>'}
+          </td>
+        </tr>`;
+      }).join('');
+
+      $('scheduleContainer').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Take Order</th>
+              <th>Order / Student</th>
+              <th>Document &amp; Time</th>
+              <th>Duration</th>
+              <th>Waited</th>
+              <th>SJF Score</th>
+              <th>Printer Slot</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderQrPreview(dataUrl) {
+      const box = $('qrPreviewBox');
+      if (!dataUrl) {
+        box.innerHTML = '<span class="muted">No QR attached</span>';
+        return;
+      }
+      box.innerHTML = `<img src="${dataUrl}" alt="UPI QR Preview" />`;
+    }
+
+    async function loadPaymentSettings() {
+      const { settings } = await api('/api/catalog');
+      $('upiIdInput').value = settings.upi_id || 'sinchanakadri@oksbi';
+      pendingQrDataUrl = settings.upi_qr_image || '';
+      renderQrPreview(pendingQrDataUrl);
+    }
+
+    async function refresh() {
+      if (!token) {
+        $('loginCard').classList.remove('hidden');
+        $('queueSection').classList.add('hidden');
+        $('userBar').innerHTML = '';
+        return;
+      }
+      try {
+        const { user } = await api('/api/auth/me');
+        if (user.role !== 'staff' && user.role !== 'admin') {
+          throw new Error('Staff or admin role required');
+        }
+        $('loginCard').classList.add('hidden');
+        $('queueSection').classList.remove('hidden');
+        $('userBar').innerHTML = `<span class="badge">${user.name} (${user.role})</span><button class="secondary" onclick="logout()">Sign Out</button>`;
+        await Promise.all([loadPaymentSettings(), loadOrders()]);
+      } catch (e) {
+        logout();
+        $('loginErr').textContent = e.message;
+      }
+    }
+
+    window.logout = () => {
+      token = '';
+      localStorage.removeItem('printq_staff_token');
+      refresh();
+    };
+
+    async function loadOrders() {
+      const { orders: allOrders } = await api('/api/orders');
+      allOrdersCache = allOrders;
+      await runSchedule();
+
+      const status = $('statusFilter').value;
+      const orders = status ? allOrders.filter((o) => o.status === status) : allOrders;
+      if (!orders.length) {
+        $('ordersList').innerHTML = '<div class="muted">No matching orders.</div>';
+        return;
+      }
+      $('ordersList').innerHTML = orders
+        .map((o) => {
+          const item = o.items[0];
+          const latestPay = o.payments[0];
+          const printingEvent = (o.statusHistory || []).find((h) => h.toStatus === 'PRINTING');
+          const timestamps = [
+            `Ordered: ${fmtDateTime(o.createdAt)}`,
+            printingEvent ? `Printed: ${fmtDateTime(printingEvent.changedAt)}` : null,
+            o.readyAt ? `Ready: ${fmtDateTime(o.readyAt)}` : null,
+            o.completedAt ? `Collected: ${fmtDateTime(o.completedAt)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' • ');
+          return `<div class="order">
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <strong>${o.orderRef} ${o.token ? '• Token ' + o.token : ''}</strong>
+                <span class="muted">by ${o.user?.name || 'Student'} (${o.user?.email || ''})</span>
+              </div>
+              <span class="badge">${o.status}</span>
+            </div>
+            <div class="muted" style="margin:6px 0">
+              ${item ? `${item.upload.fileName} • ${item.pagesToPrint} pages × ${item.copies} (${item.paperSize} ${item.colorMode} ${item.sides})` : ''} • Total: ${money(o.totalPaise)}
+              ${latestPay ? `• UPI Ref: <strong>${latestPay.upiRef}</strong>` : ''}
+            </div>
+            <div class="muted" style="margin:0 0 8px">
+              ${timestamps}
+            </div>
+            <div class="row">
+              ${o.status === 'PAYMENT_SUBMITTED' ? `
+                <button class="ok" onclick="verifyPay('${o.id}', true)">Approve &amp; Queue</button>
+                <button class="err" onclick="verifyPay('${o.id}', false)">Reject Payment</button>
+              ` : ''}
+              ${o.status === 'QUEUED' ? `<button onclick="setStatus('${o.id}', 'PRINTING')">Start Printing</button>` : ''}
+              ${o.status === 'PRINTING' ? `<button class="ok" onclick="setStatus('${o.id}', 'READY_FOR_COLLECTION')">Mark Ready</button>` : ''}
+              ${o.status === 'READY_FOR_COLLECTION' ? `<button class="ok" onclick="setStatus('${o.id}', 'COMPLETED')">Mark Collected</button>` : ''}
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    $('qrFileInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingQrDataUrl = String(reader.result || '');
+        renderQrPreview(pendingQrDataUrl);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    $('saveUpiBtn').onclick = async () => {
+      try {
+        await api('/api/catalog/payment-settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            upiId: $('upiIdInput').value.trim(),
+            upiQrImage: pendingQrDataUrl,
+          }),
+        });
+        $('upiMsg').style.color = 'var(--ok)';
+        $('upiMsg').textContent = 'Saved UPI ID & QR code to database.';
+      } catch (e) {
+        $('upiMsg').style.color = 'var(--err)';
+        $('upiMsg').textContent = e.message;
+      }
+    };
+
+    $('clearQrBtn').onclick = async () => {
+      pendingQrDataUrl = '';
+      $('qrFileInput').value = '';
+      renderQrPreview('');
+      await $('saveUpiBtn').onclick();
+    };
+
+    window.verifyPay = async (id, approved) => {
+      const rejectReason = approved ? undefined : prompt('Rejection reason:', 'UPI reference mismatch') || undefined;
+      await api(`/api/orders/${id}/verify-payment`, {
+        method: 'POST',
+        body: JSON.stringify({ approved, rejectReason }),
+      });
+      await loadOrders();
+    };
+
+    window.setStatus = async (id, status) => {
+      await api(`/api/orders/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await loadOrders();
+    };
+
+    $('loginBtn').onclick = async () => {
+      $('loginErr').textContent = '';
+      try {
+        const data = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: $('email').value, password: $('password').value }),
+        });
+        token = data.accessToken;
+        localStorage.setItem('printq_staff_token', token);
+        await refresh();
+      } catch (e) {
+        $('loginErr').textContent = e.message;
+      }
+    };
+
+    $('calcScheduleBtn').onclick = runSchedule;
+    $('agingRateInput').onchange = runSchedule;
+    $('tieBreakerInput').onchange = runSchedule;
+    $('printerCountInput').onchange = runSchedule;
+    $('includePendingInput').onchange = runSchedule;
+    $('statusFilter').onchange = loadOrders;
+    $('refreshBtn').onclick = () => { loadPaymentSettings(); loadOrders(); };
+
+    refresh();
+  </script>
+</body>
+</html>

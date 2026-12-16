@@ -1,0 +1,14 @@
+{
+    "name": "@printq/shared",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "tsc",
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "typescript": "^5.8.2",
+        "vitest": "^3.0.8"
+    }
+}

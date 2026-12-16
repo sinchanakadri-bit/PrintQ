@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run All Tests (SJF + Linear Aging)",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/run-all.ts"],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Interactive Demo",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/index.ts"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test 1: Different Printing Durations",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/test-durations.ts"],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test 2: Different Arrival Times",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/test-arrival-times.ts"],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test 3: Continuous Incoming Orders",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/test-continuous-orders.ts"],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test 4: Starvation Prevention",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/test-starvation-prevention.ts"],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test 5: Equal Priority Scores",
+      "type": "shell",
+      "command": "agy-node",
+      "args": ["--experimental-strip-types", "src/tests/test-equal-priorities.ts"],
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "problemMatcher": []
+    }
+  ]
+}

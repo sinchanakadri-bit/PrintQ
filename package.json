@@ -1,0 +1,10 @@
+{
+    "name": "printq",
+    "private": true,
+    "scripts": {
+        "build": "pnpm -r build",
+        "test": "pnpm --filter @printq/shared test",
+        "seed": "pnpm --filter @printq/api seed",
+        "dev": "pnpm -r --parallel dev"
+    }
+}

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintQ — Student Portal</title>
+  <link rel="icon" type="image/png" href="/sjec-logo.png?v=5" />
+  <style>
+    :root {
+      --bg:#f4f7fc;
+      --surface:#f9fbff;
+      --card:#ffffff;
+      --navy:#052a65;
+      --navy-dark:#001f65;
+      --blue:#1b51ac;
+      --blue-bright:#3061d1;
+      --green:#2a9d6f;
+      --green-dark:#166534;
+      --crimson:#c81a21;
+      --muted:#495057;
+      --text:#111827;
+      --border:#d6deeb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); min-height:100vh; transition: background .25s ease; }
+    body.auth-view {
+      background:
+        linear-gradient(135deg, rgba(5, 42, 101, 0.72), rgba(0, 31, 101, 0.45)),
+        url('/sjec-campus.jpg') center center / cover no-repeat fixed;
+    }
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 24px;
+      background:linear-gradient(90deg, var(--navy-dark), var(--navy) 65%, var(--blue));
+      color:#ffffff;
+      border-bottom:3px solid var(--crimson);
+      box-shadow:0 4px 14px rgba(5, 42, 101, 0.22);
+    }
+    header h1 { margin:0; font-size:20px; color:#ffffff; letter-spacing:0.2px; }
+    header .muted { color:#d6deeb; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .site-logo { width:48px; height:48px; object-fit:contain; background:transparent; filter:drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25)); }
+    main { max-width:1040px; margin:28px auto; padding:0 16px; display:grid; gap:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:20px; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:22px;
+      box-shadow:0 8px 24px rgba(5, 42, 101, 0.08);
+    }
+    body.auth-view .card {
+      background:rgba(255, 255, 255, 0.94);
+      backdrop-filter:blur(10px);
+      border:1px solid rgba(255, 255, 255, 0.75);
+      box-shadow:0 16px 36px rgba(0, 31, 101, 0.28);
+    }
+    h2 { margin:0 0 12px; font-size:17px; color:var(--navy); }
+    label { display:block; font-size:13px; color:var(--muted); font-weight:500; margin:10px 0 4px; }
+    input, select {
+      width:100%;
+      padding:9px 11px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--text);
+    }
+    input:focus, select:focus { outline:2px solid rgba(27, 81, 172, 0.25); border-color:var(--blue); }
+    button {
+      margin-top:12px;
+      padding:9px 14px;
+      border-radius:8px;
+      border:0;
+      background:var(--blue);
+      color:#ffffff;
+      font-weight:600;
+      cursor:pointer;
+    }
+    button:hover { background:var(--navy); }
+    button.secondary { background:#ecf0f9; color:var(--navy); border:1px solid var(--border); }
+    button.secondary:hover { background:#dfe7f5; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:#ecf0f9; color:var(--navy); }
+    .badge.ok { background:#dcfce7; color:var(--green-dark); }
+    .badge.warn { background:#fef3c7; color:#92400e; }
+    .badge.err { background:#fee2e2; color:var(--crimson); }
+    .muted { color:var(--muted); font-size:13px; }
+    .msg { padding:10px 12px; border-radius:8px; margin-top:10px; font-size:13px; background:var(--surface); color:var(--text); border:1px solid var(--border); }
+    .order { border-top:1px solid var(--border); padding:12px 0; }
+    .order:first-child { border-top:0; padding-top:0; }
+    .qr-box { margin-top:12px; padding:14px; border:2px dashed var(--border); border-radius:12px; background:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:220px; text-align:center; gap:10px; }
+    .qr-box img { max-width:200px; max-height:200px; border-radius:8px; background:#fff; padding:6px; border:1px solid var(--border); }
+    .hidden { display:none; }
+  </style>
+</head>
+<body class="auth-view">
+  <header>
+    <div class="brand">
+      <img src="/sjec-logo.png?v=5" alt="SJEC Logo" class="site-logo" />
+      <div>
+        <h1>PrintQ Student Portal</h1>
+        <div class="muted" id="shopSubtitle">Loading shop status...</div>
+      </div>
+    </div>
+    <div class="row" id="userBar"></div>
+  </header>
+
+  <main>
+    <div id="authSection" class="grid">
+      <div class="card">
+        <h2>Sign In</h2>
+        <label>Email</label>
+        <input id="loginEmail" type="email" placeholder="student@sjec.ac.in" />
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" />
+        <div class="row">
+          <button id="loginBtn">Sign In</button>
+        </div>
+        <div id="loginMsg" class="msg hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>New Student Sign Up</h2>
+        <label>Full Name</label>
+        <input id="signupName" type="text" placeholder="Your name" />
+        <label>Allowlisted Email</label>
+        <input id="signupEmail" type="email" placeholder="25f48.sinchana@sjec.ac.in" />
+        <label>Password (min 6 chars)</label>
+        <input id="signupPassword" type="password" placeholder="Create password" />
+        <button id="signupBtn">Send OTP</button>
+        <div id="otpBox" class="hidden">
+          <label>Enter 6-Digit OTP</label>
+          <input id="otpCode" type="text" maxlength="6" placeholder="123456" />
+          <button id="verifyOtpBtn">Verify &amp; Continue</button>
+        </div>
+        <div id="signupMsg" class="msg hidden"></div>
+      </div>
+    </div>
+
+    <div id="appSection" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>New Print Order</h2>
+          <label>Select PDF / Document</label>
+          <input id="fileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" />
+          <label>File Name</label>
+          <input id="fileName" type="text" placeholder="assignment.pdf" value="assignment.pdf" />
+          <div class="row">
+            <div style="flex:1">
+              <label>Total Document Pages</label>
+              <input id="pageCount" type="number" min="1" value="10" />
+            </div>
+            <div style="flex:1">
+              <label>Page Range (optional)</label>
+              <input id="pageRange" type="text" placeholder="e.g. 1-5,8" />
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1">
+              <label>Paper Size</label>
+              <select id="paperSize">
+                <option value="A4">A4</option>
+                <option value="A3">A3</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <label>Color Mode</label>
+              <select id="colorMode">
+                <option value="bw">Black &amp; White</option>
+                <option value="color">Color</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <label>Sides</label>
+              <select id="sides">
+                <option value="single">Single-sided</option>
+                <option value="double">Double-sided</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1">
+              <label>Copies</label>
+              <input id="copies" type="number" min="1" value="1" />
+            </div>
+            <div style="flex:1">
+              <label>Binding</label>
+              <select id="bindingId"><option value="">None</option></select>
+            </div>
+          </div>
+          <div class="msg" id="pricePreview">Estimated Total: --</div>
+          <button id="createOrderBtn">Create Print Order</button>
+          <div id="orderMsg" class="msg hidden"></div>
+        </div>
+
+        <div style="display:grid; gap:20px; align-content:start;">
+          <div class="card">
+            <h2>UPI Payment &amp; QR Code</h2>
+            <div class="row" style="justify-content:space-between">
+              <div>
+                <div class="muted">Pay to UPI ID</div>
+                <strong id="upiIdDisplay" style="font-size:16px; color:var(--blue)">sinchanakadri@oksbi</strong>
+              </div>
+              <button id="copyUpiBtn" class="secondary" style="margin:0" type="button">Copy UPI ID</button>
+            </div>
+            <div class="qr-box" id="qrDisplayBox">
+              <div class="muted">No QR code image attached yet.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <h2 style="margin:0">Notifications</h2>
+              <button id="refreshBtn" class="secondary" style="margin:0">Refresh</button>
+            </div>
+            <div id="notificationsList" class="muted" style="margin-top:12px">No notifications yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h2>My Print Orders</h2>
+        <div id="ordersList" class="muted">No orders yet.</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3001';
+    let token = localStorage.getItem('printq_student_token') || '';
+    let user = null;
+    let catalog = { pricingRules: [], bindingOptions: [], settings: {} };
+    let selectedFileSize = 250000;
+
+    const $ = (id) => document.getElementById(id);
+    const showMsg = (id, text, isErr = false) => {
+      const el = $(id);
+      el.textContent = text;
+      el.style.borderColor = isErr ? 'var(--crimson)' : 'var(--green)';
+      el.style.color = isErr ? 'var(--crimson)' : 'var(--green-dark)';
+      el.classList.remove('hidden');
+    };
+    const money = (paise) => '₹' + (paise / 100).toFixed(2);
+    const fmtDateTime = (iso) =>
+      iso
+        ? new Date(iso).toLocaleString(undefined, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : '';
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: 'Bearer ' + token } : {}),
+          ...(opts.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function renderQrBox(qrDataUrl) {
+      const box = $('qrDisplayBox');
+      if (qrDataUrl) {
+        box.innerHTML = `<img src="${qrDataUrl}" alt="UPI QR Code" /><div class="muted">Scan with any UPI app and enter the UTR/reference below</div>`;
+        return;
+      }
+      // Fallback: check if a static /upi-qr.png file was placed in student-site/public/
+      const img = new Image();
+      img.onload = () => {
+        box.innerHTML = '';
+        img.alt = 'UPI QR Code';
+        box.appendChild(img);
+        const cap = document.createElement('div');
+        cap.className = 'muted';
+        cap.textContent = 'Scan with any UPI app and enter the UTR/reference below';
+        box.appendChild(cap);
+      };
+      img.onerror = () => {
+        box.innerHTML = '<div class="muted">QR Code Space<br/>Attach a QR image from the Staff Portal (port 5174) or place <code>upi-qr.png</code> in <code>student-site/public/</code>.</div>';
+      };
+      img.src = '/upi-qr.png?t=' + Date.now();
+    }
+
+    async function loadCatalog() {
+      try {
+        catalog = await api('/api/catalog');
+        const name = catalog.settings.shop_name || 'PrintQ';
+        const upi = catalog.settings.upi_id || 'sinchanakadri@oksbi';
+        $('shopSubtitle').textContent = `${name} • UPI ID: ${upi}`;
+        $('upiIdDisplay').textContent = upi;
+        renderQrBox(catalog.settings.upi_qr_image || '');
+        const sel = $('bindingId');
+        sel.innerHTML = '<option value="">None (₹0.00)</option>';
+        for (const b of catalog.bindingOptions) {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.name} (${money(b.feePaise)})`;
+          sel.appendChild(opt);
+        }
+        updatePreview();
+      } catch (e) {
+        $('shopSubtitle').textContent = e.message && e.message !== 'Failed to fetch'
+          ? e.message
+          : 'API offline — start @printq/api on port 3001';
+      }
+    }
+
+    function updatePreview() {
+      const paperSize = $('paperSize').value;
+      const colorMode = $('colorMode').value;
+      const sides = $('sides').value;
+      const copies = Math.max(1, Number($('copies').value) || 1);
+      const pages = Math.max(1, Number($('pageCount').value) || 1);
+      const bindingId = $('bindingId').value;
+      const rule = catalog.pricingRules.find(
+        (r) => r.paperSize === paperSize && r.colorMode === colorMode && r.sides === sides
+      );
+      if (!rule) {
+        $('pricePreview').textContent = 'No pricing rule available for selected combination';
+        return;
+      }
+      const binding = catalog.bindingOptions.find((b) => b.id === bindingId);
+      const total = pages * copies * rule.pricePerPagePaise + (binding ? binding.feePaise * copies : 0);
+      $('pricePreview').textContent = `Estimated Total: ${money(total)} (${money(rule.pricePerPagePaise)}/page)`;
+    }
+
+    async function refreshSession() {
+      if (!token) {
+        document.body.classList.add('auth-view');
+        $('authSection').classList.remove('hidden');
+        $('appSection').classList.add('hidden');
+        $('userBar').innerHTML = '';
+        return;
+      }
+      try {
+        const res = await api('/api/auth/me');
+        user = res.user;
+        document.body.classList.remove('auth-view');
+        $('authSection').classList.add('hidden');
+        $('appSection').classList.remove('hidden');
+        $('userBar').innerHTML = `<span class="badge">${user.name} (${user.role})</span><button class="secondary" style="margin:0" onclick="logout()">Sign Out</button>`;
+        await Promise.all([loadOrders(), loadNotifications()]);
+      } catch {
+        logout();
+      }
+    }
+
+    window.logout = () => {
+      token = '';
+      user = null;
+      localStorage.removeItem('printq_student_token');
+      refreshSession();
+    };
+
+    async function loadOrders() {
+      const { orders } = await api('/api/orders');
+      if (!orders.length) {
+        $('ordersList').innerHTML = '<div class="muted">No orders yet.</div>';
+        return;
+      }
+      $('ordersList').innerHTML = orders
+        .map((o) => {
+          const item = o.items[0];
+          const canPay = o.status === 'AWAITING_PAYMENT' || o.status === 'PAYMENT_REJECTED';
+          const printingEvent = (o.statusHistory || []).find((h) => h.toStatus === 'PRINTING');
+          const timestamps = [
+            `Ordered: ${fmtDateTime(o.createdAt)}`,
+            printingEvent ? `Printed: ${fmtDateTime(printingEvent.changedAt)}` : null,
+            o.readyAt ? `Ready: ${fmtDateTime(o.readyAt)}` : null,
+            o.completedAt ? `Collected: ${fmtDateTime(o.completedAt)}` : null,
+          ]
+            .filter(Boolean)
+            .join(' • ');
+          const badgeClass =
+            o.status === 'READY_FOR_COLLECTION' || o.status === 'COMPLETED'
+              ? 'ok'
+              : o.status === 'PAYMENT_REJECTED' || o.status === 'CANCELLED'
+                ? 'err'
+                : 'warn';
+          return `<div class="order">
+            <div class="row" style="justify-content:space-between">
+              <strong>${o.orderRef} ${o.token ? '• Token ' + o.token : ''}</strong>
+              <span class="badge ${badgeClass}">${o.status}</span>
+            </div>
+            <div class="muted" style="margin-top:4px">
+              ${item ? `${item.upload.fileName} (${item.pagesToPrint}p × ${item.copies}, ${item.paperSize} ${item.colorMode}/${item.sides})` : ''} • Total: ${money(o.totalPaise)}
+            </div>
+            <div class="muted" style="margin-top:3px">
+              ${timestamps}
+            </div>
+            ${canPay ? `<div class="row" style="margin-top:8px">
+              <input id="upi-${o.id}" placeholder="Enter UPI Reference / UTR (e.g. UTR123456)" style="max-width:280px" />
+              <button style="margin:0" onclick="submitPayment('${o.id}')">Submit UPI Payment</button>
+            </div>` : ''}
+          </div>`;
+        })
+        .join('');
+    }
+
+    window.submitPayment = async (orderId) => {
+      const upiRef = document.getElementById('upi-' + orderId).value.trim();
+      if (!upiRef) return alert('Enter a UPI reference number');
+      try {
+        await api(`/api/orders/${orderId}/payment`, {
+          method: 'POST',
+          body: JSON.stringify({ upiRef }),
+        });
+        await loadOrders();
+      } catch (e) {
+        alert(e.message);
+      }
+    };
+
+    async function loadNotifications() {
+      const { notifications } = await api('/api/notifications');
+      if (!notifications.length) {
+        $('notificationsList').textContent = 'No notifications yet.';
+        return;
+      }
+      $('notificationsList').innerHTML = notifications
+        .map((n) => `<div class="msg">${n.message}</div>`)
+        .join('');
+    }
+
+    $('copyUpiBtn').onclick = async () => {
+      const text = $('upiIdDisplay').textContent;
+      await navigator.clipboard?.writeText(text);
+      $('copyUpiBtn').textContent = 'Copied!';
+      setTimeout(() => { $('copyUpiBtn').textContent = 'Copy UPI ID'; }, 1500);
+    };
+
+    $('loginBtn').onclick = async () => {
+      try {
+        const data = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email: $('loginEmail').value, password: $('loginPassword').value }),
+        });
+        token = data.accessToken;
+        localStorage.setItem('printq_student_token', token);
+        await refreshSession();
+      } catch (e) {
+        showMsg('loginMsg', e.message, true);
+      }
+    };
+
+    $('signupBtn').onclick = async () => {
+      try {
+        const data = await api('/api/auth/signup', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: $('signupName').value,
+            email: $('signupEmail').value,
+            password: $('signupPassword').value,
+          }),
+        });
+        $('otpBox').classList.remove('hidden');
+        showMsg('signupMsg', data.devOtp ? `OTP sent (dev OTP: ${data.devOtp})` : 'OTP sent! Check server console.');
+      } catch (e) {
+        showMsg('signupMsg', e.message, true);
+      }
+    };
+
+    $('verifyOtpBtn').onclick = async () => {
+      try {
+        const data = await api('/api/auth/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({ email: $('signupEmail').value, code: $('otpCode').value }),
+        });
+        token = data.accessToken;
+        localStorage.setItem('printq_student_token', token);
+        await refreshSession();
+      } catch (e) {
+        showMsg('signupMsg', e.message, true);
+      }
+    };
+
+    $('fileInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        $('fileName').value = file.name;
+        selectedFileSize = Math.max(1024, file.size);
+      }
+    };
+
+    ['paperSize', 'colorMode', 'sides', 'copies', 'pageCount', 'bindingId'].forEach((id) => {
+      $(id).addEventListener('change', updatePreview);
+      $(id).addEventListener('input', updatePreview);
+    });
+
+    $('createOrderBtn').onclick = async () => {
+      try {
+        const uploadRes = await api('/api/uploads', {
+          method: 'POST',
+          body: JSON.stringify({
+            fileName: $('fileName').value.trim(),
+            sizeBytes: selectedFileSize,
+            pageCount: Number($('pageCount').value),
+          }),
+        });
+        const orderRes = await api('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: [{
+              uploadId: uploadRes.upload.id,
+              paperSize: $('paperSize').value,
+              colorMode: $('colorMode').value,
+              sides: $('sides').value,
+              copies: Number($('copies').value),
+              pageRange: $('pageRange').value.trim() || undefined,
+              orientation: 'portrait',
+              bindingId: $('bindingId').value || null,
+            }],
+          }),
+        });
+        showMsg('orderMsg', `Created order ${orderRes.order.orderRef} (${money(orderRes.order.totalPaise)}). Scan QR / pay ${catalog.settings.upi_id || 'sinchanakadri@oksbi'} and submit UPI ref below.`);
+        await loadOrders();
+      } catch (e) {
+        showMsg('orderMsg', e.message, true);
+      }
+    };
+
+    $('refreshBtn').onclick = () => { loadCatalog(); loadOrders(); loadNotifications(); };
+
+    loadCatalog();
+    refreshSession();
+  </script>
+</body>
+</html>

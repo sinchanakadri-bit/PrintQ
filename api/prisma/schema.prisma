@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  student
+  staff
+  admin
+}
+
+enum OtpPurpose {
+  signup
+  reset
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAYMENT_SUBMITTED
+  PAYMENT_REJECTED
+  QUEUED
+  PRINTING
+  READY_FOR_COLLECTION
+  COMPLETED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum ColorMode {
+  bw
+  color
+}
+
+enum PrintSides {
+  single
+  double
+}
+
+enum PaymentMethod {
+  upi_manual
+}
+
+enum PaymentStatus {
+  submitted
+  verified
+  rejected
+}
+
+enum NotificationChannel {
+  email
+  in_app
+}
+
+enum NotificationType {
+  otp
+  ready
+  payment_rejected
+  info
+}
+
+enum NotificationStatus {
+  sent
+  failed
+  skipped_limit
+  logged_console
+  unread
+  read
+}
+
+model User {
+  id                String         @id @default(cuid())
+  name              String
+  email             String         @unique
+  passwordHash      String
+  role              Role           @default(student)
+  isVerified        Boolean        @default(false)
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  otpCodes          OtpCode[]
+  uploads           Upload[]
+  orders            Order[]
+  notifications     Notification[]
+  verifiedPayments  Payment[]      @relation("PaymentVerifier")
+}
+
+model OtpCode {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  purpose   OtpPurpose
+  expiresAt DateTime
+  attempts  Int        @default(0)
+  usedAt    DateTime?
+  createdAt DateTime   @default(now())
+
+  @@index([userId, purpose, expiresAt])
+}
+
+model Upload {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileKey     String       @unique
+  fileName    String
+  sizeBytes   Int
+  pageCount   Int
+  createdAt   DateTime     @default(now())
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id                    String          @id @default(cuid())
+  orderRef              String          @unique
+  token                 String?         @unique
+  userId                String
+  user                  User            @relation(fields: [userId], references: [id])
+  status                OrderStatus     @default(AWAITING_PAYMENT)
+  totalPaise            Int
+  expectedAmountPaise   Int
+  manualPriority        Boolean         @default(false)
+  createdAt             DateTime        @default(now())
+  paymentWindowEndsAt   DateTime
+  paidAt                DateTime?
+  readyAt               DateTime?
+  completedAt           DateTime?
+  cancelReason          String?
+  items                 OrderItem[]
+  payments              Payment[]
+  statusHistory         StatusHistory[]
+  notifications         Notification[]
+
+  @@index([userId, createdAt])
+  @@index([status, paidAt])
+}
+
+model OrderItem {
+  id                 String      @id @default(cuid())
+  orderId            String
+  order              Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  uploadId           String
+  upload             Upload      @relation(fields: [uploadId], references: [id])
+  colorMode          ColorMode
+  paperSize          String
+  sides              PrintSides
+  copies             Int
+  pageRange          String?
+  orientation        String
+  bindingId          String?
+  binding            BindingOption? @relation(fields: [bindingId], references: [id])
+  pagesToPrint       Int
+  itemCostPaise      Int
+  estimatedMinutes   Float
+
+  @@index([orderId])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  orderId               String
+  order                  Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method                 PaymentMethod @default(upi_manual)
+  expectedAmountPaise    Int
+  upiRef                 String?       @unique
+  screenshotKey          String?
+  status                 PaymentStatus @default(submitted)
+  submittedAt            DateTime      @default(now())
+  verifiedBy             String?
+  verifier               User?         @relation("PaymentVerifier", fields: [verifiedBy], references: [id])
+  verifiedAt             DateTime?
+  rejectReason           String?
+  attemptNo              Int           @default(1)
+
+  @@index([orderId, status])
+}
+
+model PricingRule {
+  id                 String    @id @default(cuid())
+  paperSize          String
+  colorMode          ColorMode
+  sides              PrintSides
+  pricePerPagePaise  Int
+  active             Boolean   @default(true)
+
+  @@unique([paperSize, colorMode, sides])
+}
+
+model BindingOption {
+  id           String      @id @default(cuid())
+  name         String      @unique
+  feePaise     Int
+  extraMinutes Float
+  active       Boolean     @default(true)
+  orderItems   OrderItem[]
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+model StatusHistory {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  changedBy   String?
+  note        String?
+  changedAt   DateTime    @default(now())
+
+  @@index([orderId, changedAt])
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  channel   NotificationChannel
+  type      NotificationType
+  status    NotificationStatus
+  message   String
+  createdAt DateTime            @default(now())
+
+  @@index([userId, createdAt])
+}

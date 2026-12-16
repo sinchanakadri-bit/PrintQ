@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run Master Test Suite",
+      "runtimeExecutable": "agy-node",
+      "runtimeArgs": ["--experimental-strip-types"],
+      "program": "${workspaceFolder}/src/tests/run-all.ts",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run Interactive Demo",
+      "runtimeExecutable": "agy-node",
+      "runtimeArgs": ["--experimental-strip-types"],
+      "program": "${workspaceFolder}/src/index.ts",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Run Current TypeScript File",
+      "runtimeExecutable": "agy-node",
+      "runtimeArgs": ["--experimental-strip-types"],
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}
